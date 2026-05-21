@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="宿舍报修管理系统 - 用户登录">
+  <title>登录 - 宿舍报修管理系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <main class="auth-page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">🔧</div>
+          <h1 class="auth-title">宿舍报修管理系统</h1>
+          <p class="auth-subtitle">请登录您的账户以继续</p>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="username">用户名 <span class="required">*</span></label>
+            <input type="text" id="username" class="form-input" placeholder="请输入用户名" autocomplete="username" required>
+            <div class="form-error" id="usernameError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">密码 <span class="required">*</span></label>
+            <input type="password" id="password" class="form-input" placeholder="请输入密码" autocomplete="current-password"
+              required>
+            <div class="form-error" id="passwordError"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="loginBtn">
+            <span class="spinner"></span>
+            <span class="btn-text">登 录</span>
+          </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 0.875rem; color: var(--gray-500);">
+          还没有账户？
+          <a href="/pages/register.html" style="font-weight: 600;">立即注册</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/toast.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    // 如果已登录则跳转到首页
+    if (API.isLoggedIn()) {
+      window.location.href = '/pages/dashboard.html';
+    }
+
+    const form = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+
+    // 表单验证
+    function validateForm() {
+      let isValid = true;
+      const username = document.getElementById('username');
+      const password = document.getElementById('password');
+
+      // 重置错误
+      username.classList.remove('error');
+      password.classList.remove('error');
+      document.getElementById('usernameError').classList.remove('show');
+      document.getElementById('passwordError').classList.remove('show');
+
+      if (!username.value.trim()) {
+        username.classList.add('error');
+        document.getElementById('usernameError').textContent = '请输入用户名';
+        document.getElementById('usernameError').classList.add('show');
+        isValid = false;
+      }
+
+      if (!password.value.trim()) {
+        password.classList.add('error');
+        document.getElementById('passwordError').textContent = '请输入密码';
+        document.getElementById('passwordError').classList.add('show');
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    // 提交登录
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      loginBtn.classList.add('loading');
+      loginBtn.disabled = true;
+
+      try {
+        const result = await API.login(
+          document.getElementById('username').value.trim(),
+          document.getElementById('password').value,
+        );
+        Toast.success('登录成功', `欢迎回来，${result.user.real_name}`);
+        setTimeout(() => {
+          window.location.href = '/pages/dashboard.html';
+        }, 800);
+      } catch (err) {
+        Toast.error('登录失败', err.message);
+        loginBtn.classList.remove('loading');
+        loginBtn.disabled = false;
+      }
+    });
+
+    // 快速登录按钮
+    document.querySelectorAll('.quick-login').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('username').value = btn.dataset.user;
+        document.getElementById('password').value = btn.dataset.pass;
+        form.dispatchEvent(new Event('submit'));
+      });
+    });
+
+    // 输入时清除错误状态
+    document.querySelectorAll('.form-input').forEach(input => {
+      input.addEventListener('input', () => {
+        input.classList.remove('error');
+        const errorEl = document.getElementById(input.id + 'Error');
+        if (errorEl) errorEl.classList.remove('show');
+      });
+    });
+  </script>
+</body>
+
+</html>

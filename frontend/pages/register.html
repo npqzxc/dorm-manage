@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="宿舍报修管理系统 - 学生注册">
+    <title>注册 - 宿舍报修管理系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <main class="auth-page">
+        <div class="auth-container" style="max-width: 500px;">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">📝</div>
+                    <h1 class="auth-title">学生注册</h1>
+                    <p class="auth-subtitle">创建您的报修系统账户</p>
+                </div>
+
+                <form id="registerForm" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="username">用户名 <span class="required">*</span></label>
+                            <input type="text" id="username" class="form-input" placeholder="字母、数字、下划线" required>
+                            <div class="form-error" id="usernameError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="realName">真实姓名 <span class="required">*</span></label>
+                            <input type="text" id="realName" class="form-input" placeholder="请输入真实姓名" required>
+                            <div class="form-error" id="realNameError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="password">密码 <span class="required">*</span></label>
+                            <input type="password" id="password" class="form-input" placeholder="至少6位" required>
+                            <div class="form-error" id="passwordError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirmPassword">确认密码 <span class="required">*</span></label>
+                            <input type="password" id="confirmPassword" class="form-input" placeholder="再次输入密码"
+                                required>
+                            <div class="form-error" id="confirmPasswordError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="dormBuilding">宿舍楼栋</label>
+                            <select id="dormBuilding" class="form-input">
+                                <option value="">请选择楼栋</option>
+                                <option value="1号楼">1号楼</option>
+                                <option value="2号楼">2号楼</option>
+                                <option value="3号楼">3号楼</option>
+                                <option value="4号楼">4号楼</option>
+                                <option value="5号楼">5号楼</option>
+                                <option value="6号楼">6号楼</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="dormRoom">房间号</label>
+                            <input type="text" id="dormRoom" class="form-input" placeholder="如 302">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">联系电话</label>
+                        <input type="tel" id="phone" class="form-input" placeholder="11位手机号码">
+                        <div class="form-error" id="phoneError"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full btn-lg" id="registerBtn">
+                        <span class="spinner"></span>
+                        <span class="btn-text">注 册</span>
+                    </button>
+                </form>
+
+                <div style="text-align: center; margin-top: 24px; font-size: 0.875rem; color: var(--gray-500);">
+                    已有账户？
+                    <a href="/index.html" style="font-weight: 600;">返回登录</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/toast.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        const form = document.getElementById('registerForm');
+        const registerBtn = document.getElementById('registerBtn');
+
+        function validateForm() {
+            let isValid = true;
+            const fields = [
+                { id: 'username', required: true, minLen: 3, pattern: /^[a-zA-Z0-9_]+$/, patternMsg: '只能包含字母、数字和下划线' },
+                { id: 'realName', required: true, minLen: 2 },
+                { id: 'password', required: true, minLen: 6 },
+                { id: 'confirmPassword', required: true },
+                { id: 'phone', required: false, pattern: /^1[3-9]\d{9}$/, patternMsg: '请输入有效的手机号码' },
+            ];
+
+            // 清除所有错误
+            document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error'));
+            document.querySelectorAll('.form-error').forEach(el => el.classList.remove('show'));
+
+            for (const field of fields) {
+                const input = document.getElementById(field.id);
+                const errorEl = document.getElementById(field.id + 'Error');
+                const val = input.value.trim();
+
+                if (field.required && !val) {
+                    input.classList.add('error');
+                    if (errorEl) {
+                        errorEl.textContent = '此项为必填';
+                        errorEl.classList.add('show');
+                    }
+                    isValid = false;
+                    continue;
+                }
+
+                if (val && field.minLen && val.length < field.minLen) {
+                    input.classList.add('error');
+                    if (errorEl) {
+                        errorEl.textContent = `至少需要${field.minLen}个字符`;
+                        errorEl.classList.add('show');
+                    }
+                    isValid = false;
+                    continue;
+                }
+
+                if (val && field.pattern && !field.pattern.test(val)) {
+                    input.classList.add('error');
+                    if (errorEl) {
+                        errorEl.textContent = field.patternMsg;
+                        errorEl.classList.add('show');
+                    }
+                    isValid = false;
+                }
+            }
+
+            // 密码一致性检查
+            const pwd = document.getElementById('password').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+            if (pwd && confirmPwd && pwd !== confirmPwd) {
+                document.getElementById('confirmPassword').classList.add('error');
+                const errEl = document.getElementById('confirmPasswordError');
+                if (errEl) {
+                    errEl.textContent = '两次密码不一致';
+                    errEl.classList.add('show');
+                }
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!validateForm()) return;
+
+            registerBtn.classList.add('loading');
+            registerBtn.disabled = true;
+
+            try {
+                await API.register({
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value,
+                    confirm_password: document.getElementById('confirmPassword').value,
+                    real_name: document.getElementById('realName').value.trim(),
+                    dorm_building: document.getElementById('dormBuilding').value || null,
+                    dorm_room: document.getElementById('dormRoom').value.trim() || null,
+                    phone: document.getElementById('phone').value.trim() || null,
+                });
+
+                Toast.success('注册成功', '即将跳转到登录页面...');
+                setTimeout(() => {
+                    window.location.href = '/index.html';
+                }, 1500);
+            } catch (err) {
+                Toast.error('注册失败', err.message);
+                registerBtn.classList.remove('loading');
+                registerBtn.disabled = false;
+            }
+        });
+
+        // 输入时清除错误
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', () => {
+                input.classList.remove('error');
+                const errorEl = document.getElementById(input.id + 'Error');
+                if (errorEl) errorEl.classList.remove('show');
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="宿舍报修管理系统 - 控制台">
+    <title>控制台 - 宿舍报修管理系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <!-- ========== 侧边栏 ========== -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-brand-icon">🔧</div>
+                    <div>
+                        <div class="sidebar-brand-text">宿舍报修系统</div>
+                        <div class="sidebar-brand-sub">Dormitory Repair</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">概览</div>
+                    <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+                        <span class="nav-item-icon">📊</span>
+                        工作台
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">报修管理</div>
+                    <div class="nav-item" data-page="my-repairs" onclick="switchPage('my-repairs')" id="navMyRepairs">
+                        <span class="nav-item-icon">📋</span>
+                        我的报修
+                    </div>
+                    <div class="nav-item" data-page="create-repair" onclick="switchPage('create-repair')"
+                        id="navCreateRepair">
+                        <span class="nav-item-icon">✏️</span>
+                        提交报修
+                    </div>
+                    <div class="nav-item" data-page="all-repairs" onclick="switchPage('all-repairs')" id="navAllRepairs"
+                        style="display:none;">
+                        <span class="nav-item-icon">📂</span>
+                        所有工单
+                    </div>
+                </div>
+
+                <div class="nav-section" id="navAdminSection" style="display:none;">
+                    <div class="nav-section-title">系统管理</div>
+                    <div class="nav-item" data-page="users" onclick="switchPage('users')">
+                        <span class="nav-item-icon">👥</span>
+                        用户管理
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">个人</div>
+                    <div class="nav-item" data-page="profile" onclick="switchPage('profile')">
+                        <span class="nav-item-icon">⚙️</span>
+                        个人设置
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user" onclick="handleLogout()">
+                    <div class="sidebar-avatar" id="userAvatar">管</div>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="userName">--</div>
+                        <div class="sidebar-user-role" id="userRole">--</div>
+                    </div>
+                    <span style="color:var(--gray-400);font-size:0.875rem;" title="退出登录">🚪</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========== 主内容区 ========== -->
+        <div class="main-content">
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">☰</button>
+                    <h2 class="top-bar-title" id="pageTitle">工作台</h2>
+                </div>
+                <div class="top-bar-right">
+                    <button class="btn btn-primary btn-sm" onclick="switchPage('create-repair')" id="topCreateBtn">
+                        ✏️ 提交报修
+                    </button>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <!-- ===== 工作台页面 ===== -->
+                <section id="page-dashboard">
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card blue">
+                            <div class="stat-header">
+                                <span class="stat-label">全部工单</span>
+                                <div class="stat-icon blue">📋</div>
+                            </div>
+                            <div class="stat-value" id="statTotal">-</div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-header">
+                                <span class="stat-label">待处理</span>
+                                <div class="stat-icon orange">⏳</div>
+                            </div>
+                            <div class="stat-value" id="statPending">-</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-header">
+                                <span class="stat-label">已完成</span>
+                                <div class="stat-icon green">✅</div>
+                            </div>
+                            <div class="stat-value" id="statCompleted">-</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-header">
+                                <span class="stat-label">今日新增</span>
+                                <div class="stat-icon purple">📅</div>
+                            </div>
+                            <div class="stat-value" id="statToday">-</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">最近工单</div>
+                        </div>
+                        <div class="card-body" id="recentOrdersBody">
+                            <div style="padding: 40px 20px;">
+                                <div class="skeleton skeleton-text" style="width: 90%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 70%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== 我的报修页面 ===== -->
+                <section id="page-my-repairs" style="display:none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">我的报修工单</div>
+                            <div class="filter-bar">
+                                <select class="form-input" id="myRepairStatusFilter" onchange="loadMyRepairs()">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待处理</option>
+                                    <option value="assigned">已分配</option>
+                                    <option value="in_progress">维修中</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body" id="myRepairsBody">
+                            <div style="padding: 40px 20px;">
+                                <div class="skeleton skeleton-text" style="width: 90%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 70%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== 提交报修页面 ===== -->
+                <section id="page-create-repair" style="display:none;">
+                    <div class="card" style="max-width: 680px;">
+                        <div class="card-header">
+                            <div class="card-title">提交新报修</div>
+                        </div>
+                        <div class="card-body padded">
+                            <form id="createRepairForm" novalidate>
+                                <div class="form-group">
+                                    <label class="form-label" for="repairTitle">报修标题 <span
+                                            class="required">*</span></label>
+                                    <input type="text" id="repairTitle" class="form-input" placeholder="简明描述您遇到的问题"
+                                        required>
+                                    <div class="form-error" id="repairTitleError"></div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="repairCategory">报修类别 <span
+                                                class="required">*</span></label>
+                                        <select id="repairCategory" class="form-input" required>
+                                            <option value="">请选择类别</option>
+                                            <option value="electrical">⚡ 电路问题</option>
+                                            <option value="plumbing">🚰 水管问题</option>
+                                            <option value="furniture">🪑 家具损坏</option>
+                                            <option value="door_lock">🔐 门锁问题</option>
+                                            <option value="network">🌐 网络故障</option>
+                                            <option value="air_condition">❄️ 空调问题</option>
+                                            <option value="other">📦 其他</option>
+                                        </select>
+                                        <div class="form-error" id="repairCategoryError"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="repairUrgency">紧急程度 <span
+                                                class="required">*</span></label>
+                                        <select id="repairUrgency" class="form-input" required>
+                                            <option value="low">一般 - 不急</option>
+                                            <option value="medium" selected>较为紧急</option>
+                                            <option value="high">很紧急</option>
+                                            <option value="urgent">紧急 - 立即处理</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="repairLocation">报修地点 <span
+                                            class="required">*</span></label>
+                                    <input type="text" id="repairLocation" class="form-input"
+                                        placeholder="如：1号楼302室 - 卫生间" required>
+                                    <div class="form-error" id="repairLocationError"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="repairDesc">问题描述 <span
+                                            class="required">*</span></label>
+                                    <textarea id="repairDesc" class="form-input" placeholder="请详细描述您遇到的问题，包括发生时间、具体现象等"
+                                        rows="5" required></textarea>
+                                    <div class="form-error" id="repairDescError"></div>
+                                </div>
+
+                                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                                    <button type="button" class="btn btn-outline"
+                                        onclick="switchPage('my-repairs')">取消</button>
+                                    <button type="submit" class="btn btn-primary" id="submitRepairBtn">
+                                        <span class="spinner"></span>
+                                        <span class="btn-text">提交报修</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== 所有工单页面 (管理员/维修员) ===== -->
+                <section id="page-all-repairs" style="display:none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">所有报修工单</div>
+                            <div class="filter-bar">
+                                <select class="form-input" id="allRepairStatusFilter" onchange="loadAllRepairs()">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待处理</option>
+                                    <option value="assigned">已分配</option>
+                                    <option value="in_progress">维修中</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                                <select class="form-input" id="allRepairCategoryFilter" onchange="loadAllRepairs()">
+                                    <option value="">全部类别</option>
+                                    <option value="electrical">电路问题</option>
+                                    <option value="plumbing">水管问题</option>
+                                    <option value="furniture">家具损坏</option>
+                                    <option value="door_lock">门锁问题</option>
+                                    <option value="network">网络故障</option>
+                                    <option value="air_condition">空调问题</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body" id="allRepairsBody">
+                            <div style="padding: 40px 20px;">
+                                <div class="skeleton skeleton-text" style="width: 90%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 70%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== 用户管理页面 (管理员) ===== -->
+                <section id="page-users" style="display:none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">用户管理</div>
+                            <div class="filter-bar">
+                                <select class="form-input" id="userRoleFilter" onchange="loadUsers()">
+                                    <option value="">全部角色</option>
+                                    <option value="student">学生</option>
+                                    <option value="maintainer">维修人员</option>
+                                    <option value="admin">管理员</option>
+                                </select>
+                                <button class="btn btn-primary btn-sm" onclick="openUserModal()">➕ 新增用户</button>
+                            </div>
+                        </div>
+                        <div class="card-body" id="usersBody">
+                            <div style="padding: 40px 20px;">
+                                <div class="skeleton skeleton-text" style="width: 90%;"></div>
+                                <div class="skeleton skeleton-text" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== 个人设置页面 ===== -->
+                <section id="page-profile" style="display:none;">
+                    <div class="card" style="max-width: 580px;">
+                        <div class="card-header">
+                            <div class="card-title">个人信息</div>
+                        </div>
+                        <div class="card-body padded">
+                            <form id="profileForm" novalidate>
+                                <div class="form-group">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-input" id="profileUsername" disabled
+                                        style="background: var(--gray-50);">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">角色</label>
+                                    <input type="text" class="form-input" id="profileRole" disabled
+                                        style="background: var(--gray-50);">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="profileRealName">真实姓名</label>
+                                    <input type="text" id="profileRealName" class="form-input" placeholder="请输入真实姓名">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileDormBuilding">宿舍楼栋</label>
+                                        <select id="profileDormBuilding" class="form-input">
+                                            <option value="">请选择</option>
+                                            <option value="1号楼">1号楼</option>
+                                            <option value="2号楼">2号楼</option>
+                                            <option value="3号楼">3号楼</option>
+                                            <option value="4号楼">4号楼</option>
+                                            <option value="5号楼">5号楼</option>
+                                            <option value="6号楼">6号楼</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="profileDormRoom">房间号</label>
+                                        <input type="text" id="profileDormRoom" class="form-input" placeholder="如 302">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="profilePhone">联系电话</label>
+                                    <input type="tel" id="profilePhone" class="form-input" placeholder="11位手机号码">
+                                </div>
+                                <div style="display: flex; justify-content: flex-end;">
+                                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                                        <span class="spinner"></span>
+                                        <span class="btn-text">保存修改</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 工单详情模态框 ========== -->
+    <div class="modal-overlay" id="orderDetailModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <div class="modal-title" id="detailModalTitle">工单详情</div>
+                <button class="modal-close" onclick="closeModal('orderDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+            </div>
+            <div class="modal-footer" id="detailModalFooter">
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 处理工单模态框 (管理员) ========== -->
+    <div class="modal-overlay" id="processOrderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">处理工单</div>
+                <button class="modal-close" onclick="closeModal('processOrderModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="processOrderForm">
+                    <div class="form-group">
+                        <label class="form-label" for="processStatus">更新状态</label>
+                        <select id="processStatus" class="form-input">
+                            <option value="">不更改状态</option>
+                            <option value="assigned">已分配</option>
+                            <option value="in_progress">维修中</option>
+                            <option value="completed">已完成</option>
+                            <option value="rejected">驳回</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="processAssignee">指派维修人员</label>
+                        <select id="processAssignee" class="form-input">
+                            <option value="">不指派</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="processRemark">备注</label>
+                        <textarea id="processRemark" class="form-input" placeholder="添加处理备注" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('processOrderModal')">取消</button>
+                <button class="btn btn-primary" id="processOrderBtn" onclick="submitProcessOrder()">
+                    <span class="spinner"></span>
+                    <span class="btn-text">提交</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 用户新增/编辑模态框 ========== -->
+    <div class="modal-overlay" id="userFormModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="userFormTitle">新增用户</div>
+                <button class="modal-close" onclick="closeModal('userFormModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="editUserId" value="">
+                    <div class="form-group">
+                        <label class="form-label" for="userFormUsername">用户名 <span class="required">*</span></label>
+                        <input type="text" id="userFormUsername" class="form-input" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="userFormPassword">密码 <span class="required"
+                                id="pwdRequired">*</span></label>
+                        <input type="password" id="userFormPassword" class="form-input" placeholder="请输入密码（6位以上）">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="userFormRealName">真实姓名 <span class="required">*</span></label>
+                        <input type="text" id="userFormRealName" class="form-input" placeholder="请输入真实姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="userFormRole">角色 <span class="required">*</span></label>
+                        <select id="userFormRole" class="form-input" required>
+                            <option value="student">学生</option>
+                            <option value="maintainer">维修人员</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="userFormDormBuilding">宿舍楼栋</label>
+                            <select id="userFormDormBuilding" class="form-input">
+                                <option value="">请选择</option>
+                                <option value="1号楼">1号楼</option>
+                                <option value="2号楼">2号楼</option>
+                                <option value="3号楼">3号楼</option>
+                                <option value="4号楼">4号楼</option>
+                                <option value="5号楼">5号楼</option>
+                                <option value="6号楼">6号楼</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="userFormDormRoom">房间号</label>
+                            <input type="text" id="userFormDormRoom" class="form-input" placeholder="如 302">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="userFormPhone">联系电话</label>
+                        <input type="tel" id="userFormPhone" class="form-input" placeholder="11位手机号码">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('userFormModal')">取消</button>
+                <button class="btn btn-primary" id="saveUserBtn" onclick="submitUserForm()">
+                    <span class="spinner"></span>
+                    <span class="btn-text">保存</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/toast.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
